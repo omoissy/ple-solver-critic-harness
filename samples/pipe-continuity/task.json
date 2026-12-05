@@ -1,0 +1,182 @@
+{
+  "id": "pipe-continuity",
+  "title": "Volume-flow continuity at a pipe junction",
+  "illustrative": true,
+  "instruction": "Task-Id: pipe-continuity\nIllustrative: true\nDeliverable-Path: flow.json\nGiven: Q1 = 4 L/s\nGiven: Q2 = 5 L/s\n\nThis is an illustrative sample, not an official PLE task.\n\nTwo incompressible inflows meet at a junction: Q1 = 4 L/s and Q2 = 5 L/s.\nThe outflow is Q3 = Q1 + Q2.\nWrite flow.json as JSON with numeric key \"Q3\" and string key \"unit\".\nThe unit must be L/s.\n",
+  "reference": [
+    {
+      "key": "Q3",
+      "value": 9.0,
+      "unit": "L/s",
+      "tolerance": 0.01
+    }
+  ],
+  "scripted_first": {
+    "summary": "Reported the junction outflow as 10 L/s.",
+    "deliverable_path": "flow.json",
+    "deliverable_text": "{\"Q3\": 10, \"unit\": \"L/s\"}",
+    "quantities": [
+      {
+        "name": "Q1",
+        "value": 4.0,
+        "unit": "L/s"
+      },
+      {
+        "name": "Q2",
+        "value": 5.0,
+        "unit": "L/s"
+      },
+      {
+        "name": "Q3",
+        "value": 10.0,
+        "unit": "L/s"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "Q3",
+        "expression": "Q1 + Q2",
+        "inputs": {
+          "Q1": {
+            "name": "Q1",
+            "value": 4.0,
+            "unit": "L/s"
+          },
+          "Q2": {
+            "name": "Q2",
+            "value": 5.0,
+            "unit": "L/s"
+          }
+        },
+        "result": {
+          "name": "Q3",
+          "value": 10.0,
+          "unit": "L/s"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [
+      {
+        "kind": "volumetric_flow",
+        "inflows": [
+          {
+            "name": "Q1",
+            "value": 4.0,
+            "unit": "L/s"
+          },
+          {
+            "name": "Q2",
+            "value": 5.0,
+            "unit": "L/s"
+          }
+        ],
+        "outflows": [
+          {
+            "name": "Q3",
+            "value": 10.0,
+            "unit": "L/s"
+          }
+        ],
+        "accumulation": null,
+        "tolerance": 0.02
+      }
+    ],
+    "bounds": [],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "Q3",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "Q3": "L/s"
+      }
+    }
+  },
+  "scripted_revised": {
+    "summary": "Outflow Q3 is 9 L/s, the sum of the two inflows.",
+    "deliverable_path": "flow.json",
+    "deliverable_text": "{\"Q3\": 9, \"unit\": \"L/s\"}",
+    "quantities": [
+      {
+        "name": "Q1",
+        "value": 4.0,
+        "unit": "L/s"
+      },
+      {
+        "name": "Q2",
+        "value": 5.0,
+        "unit": "L/s"
+      },
+      {
+        "name": "Q3",
+        "value": 9.0,
+        "unit": "L/s"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "Q3",
+        "expression": "Q1 + Q2",
+        "inputs": {
+          "Q1": {
+            "name": "Q1",
+            "value": 4.0,
+            "unit": "L/s"
+          },
+          "Q2": {
+            "name": "Q2",
+            "value": 5.0,
+            "unit": "L/s"
+          }
+        },
+        "result": {
+          "name": "Q3",
+          "value": 9.0,
+          "unit": "L/s"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [
+      {
+        "kind": "volumetric_flow",
+        "inflows": [
+          {
+            "name": "Q1",
+            "value": 4.0,
+            "unit": "L/s"
+          },
+          {
+            "name": "Q2",
+            "value": 5.0,
+            "unit": "L/s"
+          }
+        ],
+        "outflows": [
+          {
+            "name": "Q3",
+            "value": 9.0,
+            "unit": "L/s"
+          }
+        ],
+        "accumulation": null,
+        "tolerance": 0.02
+      }
+    ],
+    "bounds": [],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "Q3",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "Q3": "L/s"
+      }
+    }
+  }
+}

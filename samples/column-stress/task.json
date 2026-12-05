@@ -1,0 +1,138 @@
+{
+  "id": "column-stress",
+  "title": "Axial stress in a short column",
+  "illustrative": true,
+  "instruction": "Task-Id: column-stress\nIllustrative: true\nDeliverable-Path: stress.json\nGiven: P = 500 kN\nGiven: A = 0.02 m**2\n\nThis is an illustrative sample, not an official PLE task.\n\nA short column carries an axial load P = 500 kN on a cross section A = 0.02 m**2.\nThe uniform axial stress is P/A.\nWrite stress.json as JSON with numeric key \"stress\" and string key \"unit\".\nThe unit must be MPa.\n",
+  "reference": [
+    {
+      "key": "stress",
+      "value": 25.0,
+      "unit": "MPa",
+      "tolerance": 0.01
+    }
+  ],
+  "scripted_first": {
+    "summary": "Reported the axial stress as 25 m.",
+    "deliverable_path": "stress.json",
+    "deliverable_text": "{\"stress\": 25, \"unit\": \"m\"}",
+    "quantities": [
+      {
+        "name": "A",
+        "value": 0.02,
+        "unit": "m**2"
+      },
+      {
+        "name": "stress",
+        "value": 25.0,
+        "unit": "m"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "stress",
+        "expression": "P / A",
+        "inputs": {
+          "P": {
+            "name": "P",
+            "value": 500.0,
+            "unit": "kN"
+          },
+          "A": {
+            "name": "A",
+            "value": 0.02,
+            "unit": "m**2"
+          }
+        },
+        "result": {
+          "name": "stress",
+          "value": 25.0,
+          "unit": "m"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [
+      {
+        "name": "A",
+        "value": 0.02,
+        "unit": "m**2",
+        "minimum": 0.0,
+        "maximum": null
+      }
+    ],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "stress",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "stress": "MPa"
+      }
+    }
+  },
+  "scripted_revised": {
+    "summary": "Axial stress is 25 MPa from P/A.",
+    "deliverable_path": "stress.json",
+    "deliverable_text": "{\"stress\": 25, \"unit\": \"MPa\"}",
+    "quantities": [
+      {
+        "name": "A",
+        "value": 0.02,
+        "unit": "m**2"
+      },
+      {
+        "name": "stress",
+        "value": 25.0,
+        "unit": "MPa"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "stress",
+        "expression": "P / A",
+        "inputs": {
+          "P": {
+            "name": "P",
+            "value": 500.0,
+            "unit": "kN"
+          },
+          "A": {
+            "name": "A",
+            "value": 0.02,
+            "unit": "m**2"
+          }
+        },
+        "result": {
+          "name": "stress",
+          "value": 25.0,
+          "unit": "MPa"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [
+      {
+        "name": "A",
+        "value": 0.02,
+        "unit": "m**2",
+        "minimum": 0.0,
+        "maximum": null
+      }
+    ],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "stress",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "stress": "MPa"
+      }
+    }
+  }
+}

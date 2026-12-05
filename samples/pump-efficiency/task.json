@@ -1,0 +1,132 @@
+{
+  "id": "pump-efficiency",
+  "title": "Hydraulic efficiency of a pump",
+  "illustrative": true,
+  "instruction": "Task-Id: pump-efficiency\nIllustrative: true\nDeliverable-Path: efficiency.json\nGiven: P_hydraulic = 7500 W\nGiven: P_electric = 10000 W\n\nThis is an illustrative sample, not an official PLE task.\n\nA pump delivers hydraulic power P_hydraulic = 7500 W and draws electric power P_electric = 10000 W.\nEfficiency is P_hydraulic / P_electric and must be a fraction from 0 to 1.\nWrite efficiency.json as JSON with numeric key \"efficiency\" and string key \"unit\".\nUse the unit dimensionless.\n",
+  "reference": [
+    {
+      "key": "efficiency",
+      "value": 0.75,
+      "unit": "dimensionless",
+      "tolerance": 0.01
+    }
+  ],
+  "scripted_first": {
+    "summary": "Reported pump efficiency as 1.35.",
+    "deliverable_path": "efficiency.json",
+    "deliverable_text": "{\"efficiency\": 1.35, \"unit\": \"dimensionless\"}",
+    "quantities": [
+      {
+        "name": "efficiency",
+        "value": 1.35,
+        "unit": "dimensionless"
+      },
+      {
+        "name": "P_hydraulic",
+        "value": 7500.0,
+        "unit": "W"
+      },
+      {
+        "name": "P_electric",
+        "value": 10000.0,
+        "unit": "W"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "efficiency",
+        "expression": "P_hydraulic / P_electric",
+        "inputs": {
+          "P_hydraulic": {
+            "name": "P_hydraulic",
+            "value": 7500.0,
+            "unit": "W"
+          },
+          "P_electric": {
+            "name": "P_electric",
+            "value": 10000.0,
+            "unit": "W"
+          }
+        },
+        "result": {
+          "name": "efficiency",
+          "value": 1.35,
+          "unit": "dimensionless"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "efficiency",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "efficiency": "dimensionless"
+      }
+    }
+  },
+  "scripted_revised": {
+    "summary": "Pump efficiency is 0.75, the ratio of hydraulic power to electric power.",
+    "deliverable_path": "efficiency.json",
+    "deliverable_text": "{\"efficiency\": 0.75, \"unit\": \"dimensionless\"}",
+    "quantities": [
+      {
+        "name": "efficiency",
+        "value": 0.75,
+        "unit": "dimensionless"
+      },
+      {
+        "name": "P_hydraulic",
+        "value": 7500.0,
+        "unit": "W"
+      },
+      {
+        "name": "P_electric",
+        "value": 10000.0,
+        "unit": "W"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "efficiency",
+        "expression": "P_hydraulic / P_electric",
+        "inputs": {
+          "P_hydraulic": {
+            "name": "P_hydraulic",
+            "value": 7500.0,
+            "unit": "W"
+          },
+          "P_electric": {
+            "name": "P_electric",
+            "value": 10000.0,
+            "unit": "W"
+          }
+        },
+        "result": {
+          "name": "efficiency",
+          "value": 0.75,
+          "unit": "dimensionless"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "efficiency",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "efficiency": "dimensionless"
+      }
+    }
+  }
+}

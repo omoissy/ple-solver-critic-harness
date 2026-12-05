@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ple-solver-critic-harness"
+version = "0.1.0"
+description = "Solver-critic harness for the Physical-Engineering's Last Exam protocol"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "omoissy" }]
+dependencies = [
+  "pydantic==2.14.4",
+  "websockets==17.4",
+  "httpx==0.29.0",
+  "sympy==1.14.0",
+  "numpy==1.26.4",
+  "pint==0.26.2",
+]
+
+[project.scripts]
+ple-serve = "ple_harness.server:main"
+ple-eval = "ple_harness.eval_runner:main"
+ple-demo = "ple_harness.demo:main"
+
+[tool.setuptools.packages.find]
+include = ["ple_harness*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

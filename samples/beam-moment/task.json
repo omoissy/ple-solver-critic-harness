@@ -1,0 +1,148 @@
+{
+  "id": "beam-moment",
+  "title": "Midspan moment of a simply supported beam",
+  "illustrative": true,
+  "instruction": "Task-Id: beam-moment\nIllustrative: true\nDeliverable-Path: moment.json\nGiven: L = 8 m\nGiven: w = 12 kN/m\n\nThis is an illustrative sample, not an official PLE task.\n\nA simply supported beam of span L = 8 m carries a uniform line load w = 12 kN/m.\nCompute the midspan bending moment M = w*L**2/8.\nWrite moment.json as JSON with numeric key \"moment\" and string key \"unit\".\nThe unit must be kN*m.\n",
+  "reference": [
+    {
+      "key": "moment",
+      "value": 96.0,
+      "unit": "kN*m",
+      "tolerance": 0.01
+    }
+  ],
+  "scripted_first": {
+    "summary": "Reported the midspan moment as 96 N*m.",
+    "deliverable_path": "moment.json",
+    "deliverable_text": "{\"moment\": 96, \"unit\": \"N*m\"}",
+    "quantities": [
+      {
+        "name": "L",
+        "value": 8.0,
+        "unit": "m"
+      },
+      {
+        "name": "w",
+        "value": 12.0,
+        "unit": "kN/m"
+      },
+      {
+        "name": "moment",
+        "value": 96.0,
+        "unit": "N*m"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "moment",
+        "expression": "w * L**2 / 8",
+        "inputs": {
+          "w": {
+            "name": "w",
+            "value": 12.0,
+            "unit": "kN/m"
+          },
+          "L": {
+            "name": "L",
+            "value": 8.0,
+            "unit": "m"
+          }
+        },
+        "result": {
+          "name": "moment",
+          "value": 96.0,
+          "unit": "N*m"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [
+      {
+        "name": "L",
+        "value": 8.0,
+        "unit": "m",
+        "minimum": 0.0,
+        "maximum": null
+      }
+    ],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "moment",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "moment": "kN*m"
+      }
+    }
+  },
+  "scripted_revised": {
+    "summary": "Midspan moment is 96 kN*m from M = w*L**2/8.",
+    "deliverable_path": "moment.json",
+    "deliverable_text": "{\"moment\": 96, \"unit\": \"kN*m\"}",
+    "quantities": [
+      {
+        "name": "L",
+        "value": 8.0,
+        "unit": "m"
+      },
+      {
+        "name": "w",
+        "value": 12.0,
+        "unit": "kN/m"
+      },
+      {
+        "name": "moment",
+        "value": 96.0,
+        "unit": "kN*m"
+      }
+    ],
+    "derivations": [
+      {
+        "name": "moment",
+        "expression": "w * L**2 / 8",
+        "inputs": {
+          "w": {
+            "name": "w",
+            "value": 12.0,
+            "unit": "kN/m"
+          },
+          "L": {
+            "name": "L",
+            "value": 8.0,
+            "unit": "m"
+          }
+        },
+        "result": {
+          "name": "moment",
+          "value": 96.0,
+          "unit": "kN*m"
+        },
+        "tolerance": 1e-6
+      }
+    ],
+    "balances": [],
+    "bounds": [
+      {
+        "name": "L",
+        "value": 8.0,
+        "unit": "m",
+        "minimum": 0.0,
+        "maximum": null
+      }
+    ],
+    "format_spec": {
+      "kind": "json",
+      "required_keys": [
+        "moment",
+        "unit"
+      ],
+      "unit_key": "unit",
+      "value_units": {
+        "moment": "kN*m"
+      }
+    }
+  }
+}
