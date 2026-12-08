@@ -15,7 +15,7 @@ dependencies = [
   "websockets==17.4",
   "httpx==0.29.0",
   "sympy==1.14.0",
-  "numpy==1.26.4",
+  "numpy==2.4.6",
   "pint==0.26.2",
 ]
 
