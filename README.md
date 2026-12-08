@@ -52,7 +52,9 @@ make demo
 make eval
 ```
 
-`make test` runs pytest. `make demo` serves one illustrative task over a WebSocket and answers the protocol locally. `make eval` runs all four illustrative tasks with the critic on and off, probes the official dataset, and writes `runs/eval/` (gitignored).
+`make test` runs pytest. `make demo` serves one illustrative task over a WebSocket and answers the protocol locally.
+
+`LocalSession`, used by `make demo`, `make eval`, and the tests, runs the solver's `exec` commands on the host. It is not a sandbox. It splits the command with `shlex` and starts it without a shell (no pipes, redirection, globbing, or variable expansion), in the task directory, with a timeout and a minimal environment (`PATH`, `HOME` set to the task directory, `LANG`), so model API keys are not passed to the child. In the kit, `exec` goes to the evaluator's task container over the protocol instead. `make eval` runs all four illustrative tasks with the critic on and off, probes the official dataset, and writes `runs/eval/` (gitignored).
 
 Ollama, for a real local model:
 
@@ -80,7 +82,7 @@ The solver must return one JSON solution: the deliverable body, quantities, deri
 4. **Re-derivation.** The same expression is computed again and compared with the stated magnitude, so a dropped factor of 1000 fails even when the dimensionality matches. Numbers in the deliverable must match the derivation result.
 5. **Format.** The body must parse, contain the required keys or columns, and use a unit of the required scale (`kN*m`, not merely any moment unit).
 
-Expressions are walked as numbers, symbols, `+`, `*`, powers, and `sqrt`. Other syntax is rejected.
+Expressions are parsed by a small recursive-descent parser in `ple_harness/expr.py`, not by sympy's `parse_expr`, which calls `eval`. Only digits, letters, underscores, spaces, `.`, `+`, `-`, `*`, `/`, `**`, and parentheses are accepted. Every name becomes a plain symbol (so `E` and `I` are inputs, not Euler's number or the imaginary unit), `pi` is the constant, and `sqrt` is the only function. Attribute access, calls to anything else, dunder names, lambdas, and exponents above 100 are rejected. The same parser backs the `sympy_eval` tool. The critic then walks the result as numbers, symbols, `+`, `*`, powers, and `sqrt`.
 
 On the illustrative set the scripted backend's first answer is wrong on purpose. The critic rejects it, and the one revision is the corrected answer. With `--critic off` the first answer is delivered as-is.
 
@@ -106,10 +108,13 @@ Recorded on Python 3.12.3 from this repository with the pinned requirements inst
 `make test`:
 
 ```
-python3 -m pytest -q
-...............................................                          [100%]
-47 passed in 0.56s
+python -m pytest -q
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 1.85s
 ```
+
+The `make test` block above was re-recorded on Python 3.12.3 after the expression parser and `LocalSession.exec` changes. The demo and eval blocks below are from the earlier run. After the change, `make demo` printed the same verdicts and deliverable, and `make eval` gave the same scores (mean 1.0 with the critic, 0.0 without); the dataset probe could not reach Hugging Face from that machine.
 
 `make demo` (WebSocket, illustrative beam task):
 

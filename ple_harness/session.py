@@ -6,7 +6,9 @@ import asyncio
 import base64
 import itertools
 import json
+import os
 import shlex
+import signal
 import time
 from pathlib import Path
 from typing import Any, Protocol
@@ -67,8 +69,30 @@ def clip_output(text: str, max_bytes: int) -> tuple[str, bool]:
     return f"{head}\n...[truncated]...\n{tail}", True
 
 
+def _minimal_env(workdir: str) -> dict[str, str]:
+    return {
+        "PATH": os.environ.get("PATH", os.defpath),
+        "HOME": str(Path(workdir).resolve()),
+        "LANG": "C.UTF-8",
+    }
+
+
+def _kill_group(proc: asyncio.subprocess.Process) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
+
+
+def _exec_result(code: int, message: str) -> dict[str, Any]:
+    return {"ok": True, "exit_code": code, "output": message, "truncated": False, "timed_out": False}
+
+
 class LocalSession:
-    """In-process workspace used by the local eval runner and tests."""
+    """In-process workspace used by the local eval runner, the demo and tests. It is not a sandbox."""
 
     def __init__(self, instruction: str, workdir: str, limits: dict[str, Any] | None = None):
         self.instruction = instruction
@@ -89,20 +113,41 @@ class LocalSession:
             return None
         return self.deadline - time.monotonic()
 
-    async def exec(self, command: str, timeout_sec: int = 120) -> dict[str, Any]:
+    async def exec(self, command: str | list[str], timeout_sec: int = 120) -> dict[str, Any]:
+        """Run one program in the workspace directory. This is not a sandbox.
+
+        The command is split with shlex and started without a shell, so pipes,
+        redirection, globbing and variable expansion are not available. The child
+        gets a minimal environment (PATH, HOME set to the workspace, LANG) rather
+        than this process's environment, so API keys are not passed on.
+        """
         timeout = max(1, min(int(timeout_sec), self.exec_timeout_sec))
-        proc = await asyncio.create_subprocess_shell(
-            command,
-            cwd=self.workdir,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-        )
+        try:
+            argv = shlex.split(command) if isinstance(command, str) else [str(part) for part in command]
+        except ValueError as exc:
+            return _exec_result(2, f"cannot parse command: {exc}")
+        if not argv:
+            return _exec_result(2, "empty command")
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *argv,
+                cwd=self.workdir,
+                stdin=asyncio.subprocess.DEVNULL,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                env=_minimal_env(self.workdir),
+                start_new_session=True,
+            )
+        except FileNotFoundError:
+            return _exec_result(127, f"command not found: {argv[0]}")
+        except PermissionError:
+            return _exec_result(126, f"permission denied: {argv[0]}")
         timed_out = False
         try:
             output, _ = await asyncio.wait_for(proc.communicate(), timeout)
             code = proc.returncode if proc.returncode is not None else 1
         except asyncio.TimeoutError:
-            proc.kill()
+            _kill_group(proc)
             output, _ = await proc.communicate()
             timed_out = True
             code = 124
