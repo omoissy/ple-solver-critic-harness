@@ -1,5 +1,23 @@
 # PLE solver-critic harness
 
+[![ci](https://github.com/omoissy/ple-solver-critic-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/omoissy/ple-solver-critic-harness/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+
+An agent harness for an engineering benchmark that checks every answer with a deterministic units-and-physics critic before it is delivered.
+
+**Headline result:** on four self-authored illustrative tasks, the critic catches every planted error (wrong unit scale, a broken flow balance, an efficiency above 1). Mean score is 1.0 with the critic, after one revision per task, and 0.0 with it off (see [Results](#results)).
+
+> **Limits:** these scores come from a scripted backend that replays fixed answers. It is not a model, and the numbers are not a PLE leaderboard score. A live-model run is planned.
+
+![make demo: the critic rejects a moment in N*m, the solver revises to kN*m, and the critic passes](docs/make-demo.gif)
+
+**Quickstart** (Python 3.11+, Make):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt && make demo
+```
+
 A WebSocket agent harness for [Physical-Engineering's Last Exam](https://github.com/google-research/ple) (PLE), the engineering-deliverable benchmark behind the [Kaggle competition](https://www.kaggle.com/competitions/physical-engineerings-last-exam). The paper is [arXiv:2610.30537](https://arxiv.org/abs/2610.30537).
 
 This repository targets the PLE benchmark protocol (protocol version 1 in the kit's `docs/protocol.md`). It is a portfolio project. It does not submit to Kaggle, and the numbers below are not a leaderboard score.
