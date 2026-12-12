@@ -68,6 +68,7 @@ pip install -r requirements-dev.txt
 make test
 make demo
 make eval
+make ablate
 ```
 
 `make test` runs pytest. `make demo` serves one illustrative task over a WebSocket and answers the protocol locally.
@@ -102,6 +103,28 @@ The solver must return one JSON solution: the deliverable body, quantities, deri
 
 Expressions are parsed by a small recursive-descent parser in `ple_harness/expr.py`, not by sympy's `parse_expr`, which calls `eval`. Only digits, letters, underscores, spaces, `.`, `+`, `-`, `*`, `/`, `**`, and parentheses are accepted. Every name becomes a plain symbol (so `E` and `I` are inputs, not Euler's number or the imaginary unit), `pi` is the constant, and `sqrt` is the only function. Attribute access, calls to anything else, dunder names, lambdas, and exponents above 100 are rejected. The same parser backs the `sympy_eval` tool. The critic then walks the result as numbers, symbols, `+`, `*`, powers, and `sqrt`.
 
+### Critic memory across revisions
+
+A revision prompt that shows only the latest verdict lets a solver fix one issue and bring back one it fixed before. Following Reflexion (Shinn et al., 2023), `ple_harness/reflection.py` keeps every failed verdict for the task. From the second revision on, the prompt adds the attempt history, the issues still open after a revision ("change the approach"), and the issues fixed earlier ("keep these fixed"). Issues are grouped by checker and quantity, such as `rederive: moment`.
+
+If a revision returns the same solution as the attempt before it, the loop stops revising and formats what it has, since the critic would return the same verdict. `tests/test_reflection.py` drives both paths with a replay backend: a second revision that sees `Keep these fixed: format: moment` and `Change the approach for: rederive: moment`, and an unchanged revision that ends the loop after one retry instead of two. The memory has not been measured with a live model.
+
+### Checker ablation
+
+`make ablate` runs the illustrative set with all five checkers, with each one left out, and with each one alone (critic on, scripted backend, `runs/ablation/ablation.json`):
+
+| checkers | planted errors caught | mean score | caught |
+|---|---|---|---|
+| all five | 4/4 | 1.00 | beam-moment, column-stress, pipe-continuity, pump-efficiency |
+| without any one checker (5 runs) | 4/4 each | 1.00 each | all four |
+| only dimensions | 1/4 | 0.25 | column-stress |
+| only bounds | 1/4 | 0.25 | pump-efficiency |
+| only conservation | 1/4 | 0.25 | pipe-continuity |
+| only rederive | 4/4 | 1.00 | all four |
+| only format | 2/4 | 0.50 | beam-moment, column-stress |
+
+Every planted error is caught by at least two checkers, so dropping any one of them loses nothing on this set. Re-derivation alone catches all four, because each planted error also breaks the stated number. The other checkers each catch the error they were built for. Four self-authored tasks are too few to rank the checkers in general. The table shows coverage on this set, not on PLE.
+
 On the illustrative set the scripted backend's first answer is wrong on purpose. The critic rejects it, and the one revision is the corrected answer. With `--critic off` the first answer is delivered as-is.
 
 ## Layout
@@ -129,10 +152,10 @@ Recorded on Python 3.12.3 from this repository with the pinned requirements inst
 python -m pytest -q
 ........................................................................ [ 65%]
 ......................................                                   [100%]
-110 passed in 1.85s
+118 passed in 1.93s
 ```
 
-The `make test` block above was re-recorded on Python 3.12.3 after the expression parser and `LocalSession.exec` changes. The demo and eval blocks below are from the earlier run. After the change, `make demo` printed the same verdicts and deliverable, and `make eval` gave the same scores (mean 1.0 with the critic, 0.0 without); the dataset probe could not reach Hugging Face from that machine.
+The `make test` block above was re-recorded on Python 3.12.16 after the critic memory and checker ablation were added; `make eval` on that run still gave mean 1.0 with the critic and 0.0 without. Before that, it was re-recorded on Python 3.12.3 after the expression parser and `LocalSession.exec` changes. The demo and eval blocks below are from the earlier run. After the change, `make demo` printed the same verdicts and deliverable, and `make eval` gave the same scores (mean 1.0 with the critic, 0.0 without); the dataset probe could not reach Hugging Face from that machine.
 
 `make demo` (WebSocket, illustrative beam task):
 

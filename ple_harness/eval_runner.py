@@ -14,20 +14,21 @@ import tempfile
 from pathlib import Path
 
 from ple_harness.backend import build_backend
+from ple_harness.critic.engine import DEFAULT_CHECKERS
 from ple_harness.dataset import OFFICIAL_REPO, load_sample_tasks, probe_official
 from ple_harness.loop import run_loop
 from ple_harness.scoring import score_deliverable
 from ple_harness.session import LocalSession
 
 
-async def run_task(task, backend, critic_enabled: bool):
+async def run_task(task, backend, critic_enabled: bool, checkers=None):
     with tempfile.TemporaryDirectory(prefix="ple-eval-") as tmp:
         session = LocalSession(
             task.instruction,
             tmp,
             {"agent_timeout_sec": 600, "exec_timeout_sec": 60, "max_output_bytes": 100_000},
         )
-        result = await run_loop(session, backend, critic_enabled=critic_enabled)
+        result = await run_loop(session, backend, critic_enabled=critic_enabled, checkers=checkers)
     score, notes = score_deliverable(result.deliverable_text, task.reference)
     return result, score, notes
 
@@ -147,14 +148,74 @@ def _print_summary(summary: dict) -> None:
         _print_mode(name.removeprefix("critic_"), mode["tasks"])
 
 
+def checker_name(checker) -> str:
+    return getattr(checker, "__name__", "checker").removeprefix("check_")
+
+
+def ablation_configs() -> list[tuple[str, list]]:
+    """All checkers, each one left out, and each one alone."""
+    configs: list[tuple[str, list]] = [("all five", list(DEFAULT_CHECKERS))]
+    for checker in DEFAULT_CHECKERS:
+        rest = [other for other in DEFAULT_CHECKERS if other is not checker]
+        configs.append((f"without {checker_name(checker)}", rest))
+    for checker in DEFAULT_CHECKERS:
+        configs.append((f"only {checker_name(checker)}", [checker]))
+    return configs
+
+
+async def ablate(out: Path, backend_name: str, samples: Path | None) -> dict:
+    """Which checker catches which planted error, with the critic on and one revision allowed."""
+    tasks = load_sample_tasks(samples)
+    backend = build_backend(backend_name, {task.id: task for task in tasks})
+    rows = []
+    for label, checkers in ablation_configs():
+        caught = []
+        scores = []
+        for task in tasks:
+            result, score, _notes = await run_task(task, backend, critic_enabled=True, checkers=checkers)
+            first = result.verdicts[0] if result.verdicts else None
+            if first is not None and not first.passed:
+                caught.append(task.id)
+            scores.append(score)
+        rows.append(
+            {
+                "config": label,
+                "checkers": [checker_name(checker) for checker in checkers],
+                "caught": caught,
+                "caught_count": len(caught),
+                "tasks": len(tasks),
+                "mean_score": sum(scores) / len(scores),
+            }
+        )
+    summary = {"dataset": "illustrative", "backend": backend_name, "ablation": rows}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "ablation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+def _print_ablation(summary: dict) -> None:
+    print(f"checker ablation dataset={summary['dataset']} backend={summary['backend']}")
+    print("| checkers | planted errors caught | mean score | caught |")
+    print("|---|---|---|---|")
+    for row in summary["ablation"]:
+        caught = ", ".join(row["caught"]) or "none"
+        print(f"| {row['config']} | {row['caught_count']}/{row['tasks']} | {row['mean_score']:.2f} | {caught} |")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate the harness on the illustrative sample set.")
     parser.add_argument("--out", default="runs/eval", help="directory for per-task artifacts and summary.json")
     parser.add_argument("--critic", choices=["on", "off", "both"], default="both")
     parser.add_argument("--backend", default=os.environ.get("MODEL_BACKEND", "scripted"))
     parser.add_argument("--samples", default=None, help="directory of illustrative task folders")
+    parser.add_argument("--ablate-checkers", action="store_true", help="run the leave-one-out and single-checker ablation")
     args = parser.parse_args()
     samples = Path(args.samples) if args.samples else None
+    if args.ablate_checkers:
+        ablation = asyncio.run(ablate(Path(args.out), args.backend, samples))
+        _print_ablation(ablation)
+        print(f"wrote {args.out}/ablation.json")
+        return
     summary = asyncio.run(evaluate(Path(args.out), args.critic, args.backend, samples))
     _print_summary(summary)
     print(f"wrote {args.out}/summary.json")
