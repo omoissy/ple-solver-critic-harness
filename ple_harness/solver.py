@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from ple_harness.backend import ModelBackend
 from ple_harness.models import ChatMessage, ParsedTask, Solution
+from ple_harness.reflection import CriticMemory
 from ple_harness.session import Workspace
 from ple_harness.tools import TOOL_SPECS, execute_tool
 
@@ -56,9 +57,15 @@ def initial_messages(parsed: ParsedTask) -> list[ChatMessage]:
     ]
 
 
-def revision_message(verdict_issues: list[str], previous: Solution | None) -> ChatMessage:
+def revision_message(
+    verdict_issues: list[str],
+    previous: Solution | None,
+    memory: CriticMemory | None = None,
+) -> ChatMessage:
     lines = ["Critic rejected the solution.", "Issues:"]
     lines.extend(f"- {issue}" for issue in verdict_issues)
+    if memory is not None:
+        lines.extend(memory.render())
     if previous is not None:
         lines.append("Previous solution JSON:")
         lines.append(previous.model_dump_json())

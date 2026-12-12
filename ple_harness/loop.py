@@ -13,6 +13,7 @@ from ple_harness.backend import ModelBackend, estimate_cost
 from ple_harness.critic.engine import Checker, review
 from ple_harness.formatter import format_final
 from ple_harness.models import CriticCheck, CriticVerdict, RunResult, Solution
+from ple_harness.reflection import CriticMemory
 from ple_harness.router import route
 from ple_harness.session import Workspace
 from ple_harness.solver import initial_messages, revision_message, solve
@@ -52,6 +53,8 @@ async def run_loop(
     solution: Solution | None = None
     verdicts: list[CriticVerdict] = []
     retries = 0
+    memory = CriticMemory()
+    stalled = False
     phases: list[str] = []
     input_tokens = 0
     output_tokens = 0
@@ -84,15 +87,26 @@ async def run_loop(
                 await workspace.log("critic pass")
                 phase = Phase.FORMAT
             else:
+                memory.record(verdict.issues)
                 await workspace.log("critic fail: " + " | ".join(verdict.issues))
-                phase = Phase.REVISE if revision_allowed(retries, max_revisions, workspace, wrap_up_sec) else Phase.FORMAT
+                if stalled:
+                    phase = Phase.FORMAT
+                elif revision_allowed(retries, max_revisions, workspace, wrap_up_sec):
+                    phase = Phase.REVISE
+                else:
+                    phase = Phase.FORMAT
             continue
 
         if phase is Phase.REVISE:
             retries += 1
             issues = verdicts[-1].issues if verdicts else ["solution missing"]
-            messages.append(revision_message(issues, solution))
+            messages.append(revision_message(issues, solution, memory))
+            previous = solution
             solution, in_tok, out_tok, cache_tok = await solve(workspace, backend, messages)
+            if solution is not None and previous is not None and solution == previous:
+                # The same answer will get the same verdict; stop spending the retry budget.
+                stalled = True
+                await workspace.log("revision made no change; no further revisions")
             input_tokens += in_tok
             output_tokens += out_tok
             cache_read_tokens += cache_tok
